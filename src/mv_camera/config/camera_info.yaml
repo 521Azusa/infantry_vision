@@ -1,0 +1,40 @@
+# ============================================================================
+#  【必须重新标定】本文件是占位内参，不是真实标定结果！
+#
+#  相机: 海康 MV-CS016-10UC (1440x1080)  镜头: MVL-MF0824M-5MPE (8mm 定焦)
+#  占位值: fx=fy=1807.0, cx=720.0, cy=540.0, plumb_bob 零畸变
+#  直接使用会导致 PnP 解算距离/位姿错误，装车前必须重新标定。
+#
+#  标定步骤（棋盘格内角点 8x6，方格边长 25mm）:
+#    1) 启动相机:  ros2 launch mv_camera camera.launch.py
+#    2) 运行标定:  ros2 run camera_calibration cameracalibrator \
+#                     --size 8x6 --square 0.025 \
+#                     --camera_name mv_camera \
+#                     --no-service-check \
+#                     --ros-args -r image:=/image_raw
+#       注: 本节点未提供 set_camera_info 服务，故加 --no-service-check；
+#           采满足够帧数后点 SAVE 得到 yaml 文件。
+#    3) 用生成的 yaml 覆盖本文件（保持文件名 camera_info.yaml 不变），
+#       或改 config/camera.yaml 里的 camera_info_url 指向新文件。
+#    4) 标定板需覆盖视场各区域、多个角度与距离，曝光/对焦调好之后再标。
+# ============================================================================
+image_width: 1440
+image_height: 1080
+camera_name: mv_camera
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [1807.0, 0.0, 720.0, 0.0, 1807.0, 540.0, 0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.0, 0.0, 0.0, 0.0, 0.0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [1807.0, 0.0, 720.0, 0.0, 0.0, 1807.0, 540.0, 0.0, 0.0, 0.0, 1.0, 0.0]

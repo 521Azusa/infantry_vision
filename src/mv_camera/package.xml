@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>mv_camera</name>
+  <version>1.0.0</version>
+  <description>海康 MV-CS016-10UC 工业相机驱动节点（MVS SDK 取流，BGR8 图像 + CameraInfo 发布）</description>
+  <maintainer email="infantry_vision@example.com">infantry_vision</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 运行与编译依赖（rclcpp 即 ROS2 版 "roscpp"） -->
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>image_transport</depend>
+  <depend>camera_info_manager</depend>
+  <depend>libopencv-dev</depend>
+
+  <!-- launch 文件依赖 -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+
+  <!-- 标定工具（README 中的标定流程会用到） -->
+  <exec_depend>camera_calibration</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,36 @@
+# armor_tracker 配置 (节点 /armor_tracker)
+# 单位: m, rad, s; 均在代码中 declare_parameter 带默认值, 此处显式给出
+/armor_tracker:
+  ros__parameters:
+    # ---- 坐标系 ----
+    target_frame: odom          # 输出目标坐标系 (车心/Target.header.frame_id)
+    camera_frame: camera_optical_frame  # 检测结果坐标系 (PnP 输出)
+
+    # ---- 数据关联 / 状态机 ----
+    max_match_distance: 0.5     # 匹配最大位置距离 (m): 预测装甲位置与观测的 L2 距离上限
+    max_match_yaw_diff: 1.0     # 匹配最大 yaw 差 (rad): 小于该值视为同一面; 与 1.0rad 换面阈值配合
+    tracking_thres: 2           # 确认跟踪所需净命中帧数 (帧, 丢帧衰减抵扣);
+                                # 只影响锁定速度/丢失后重锁, 不影响稳态跟踪精度
+    lost_time_thres: 2.0        # TEMP_LOST 允许的最大丢失时长 (s), 超过回 LOST;
+                                # 2.0 兼容低帧率(仿真 llvmpipe ~1Hz)/命中灭灯闪烁, 实车 50fps 可改回 1.0
+    max_armor_distance: 10.0    # 观测水平距离上限 (m), 超过丢弃该观测
+    # (高度异常过滤 |za|>1.2m 为代码内固定值, 见 tracker.hpp 的 za_max)
+
+    # ---- EKF 过程/观测噪声 ----
+    ekf:
+      sigma2_q_xyz: 0.5        # x/y/z 匀速模型过程噪声强度 (调大→更信观测、更敏捷; 调小→更平滑、滞后).
+                               # 0.5 兼顾变速段(加速/换向)的响应; 移动靶仍拖尾可继续加到 1.0
+      sigma2_q_yaw: 5.0         # yaw 匀角速模型过程噪声强度 (反陀螺快速旋转时需足够大)
+      sigma2_q_r: 80.0          # 回转半径 r 随机游走噪声 (调大→r 收敛快但抖; 调小→r 几乎不变)
+      r_xyz_factor: 4.0e-4      # 观测 xyz 噪声 = 该系数 × 距离 (距离缩放; 调大→观测权重低、更信模型)
+      r_yaw: 2.0e-2             # 观测 yaw 噪声 (rad^2, std≈8°); 细灯条 PnP 朝向噪声远大于4°,
+                                # 5e-3 会过度信任单帧观测导致 yaw 状态游走 (瞄准缓慢漂移)
+
+    # ---- 装甲板回转半径 (按底盘尺寸改) ----
+    radius:
+      init: 0.26                # 初始回转半径 (m): 车心到装甲板中心的水平距离
+      min: 0.12                 # 半径下限 (m), EKF r 钳位
+      max: 0.40                 # 半径上限 (m), EKF r 钳位
+
+    # ---- 调试 ----
+    debug: true                 # true 时发布 /tracker/marker (车心点+朝向箭头+预测装甲圆)

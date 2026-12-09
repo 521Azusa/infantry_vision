@@ -1,0 +1,24 @@
+# serial_driver 节点参数 (节点名 /serial_driver)
+/serial_driver:
+  ros__parameters:
+    # ---- 串口设备与波特率 (按实车改: /dev/ttyACM0 为 STM32 CDC, /dev/ttyUSB0 为 CH340/CP2102) ----
+    port: "/dev/ttyACM0"     # 串口设备路径
+    baud: 115200             # 波特率, 8N1 无流控 (9600/19200/38400/57600/115200/230400/460800/921600)
+    reconnect_interval: 2.0  # 打开失败/掉线重连间隔 (s), 失败时打 WARN
+
+    # ---- 时间戳补偿 ----
+    timestamp_offset: 0.004  # 传输延迟补偿 (s), 收帧时刻减去该值; 需按线缆/电控发送周期实测
+
+    # ---- 发送限频 ----
+    publish_rate_limit: 100.0  # 瞄准指令发送上限 (Hz), 协议 v1.0 约定 100Hz
+
+    # ---- TF 方向核对 (若实车安装/IMU 方向相反则置 true) ----
+    flip_yaw: false    # yaw 取反 (协议: 向左为正)
+    flip_pitch: false  # pitch 取反 (协议: 向下为正)
+
+    # ---- TF 坐标系 ----
+    frame_id: "odom"          # 父坐标系
+    child_frame_id: "gimbal_link"  # 子坐标系
+
+    # ---- 失联检测 ----
+    link_timeout: 0.1  # 超过该时间 (s) 无有效帧 -> 停止广播 TF 并 WARN (协议约定 100ms)

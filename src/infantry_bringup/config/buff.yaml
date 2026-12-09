@@ -1,0 +1,34 @@
+# 能量机关检测节点配置 (节点: /energy_buff)
+# 语法: ros2 run energy_buff energy_buff --ros-args --params-file buff.yaml
+# 所有参数与 src/energy_buff 中 declare_parameter 默认值一一对应
+/energy_buff:
+  ros__parameters:
+    # 二值化阈值: 灰度 0~255, 能量机关灯条高亮, 场地光照变化时需重调
+    # 范围建议 120~250, 过低易引入地面/背景反光误检
+    binary_thres: 200
+
+    # 灯条候选面积过滤 (单位: 像素^2)
+    # min_area: 轮廓最小面积, 过小多为噪点
+    # max_area: 轮廓最大面积, 过大多为过曝背景/反光
+    min_area: 50.0
+    max_area: 20000.0
+
+    # 灯条长宽比过滤 (长边/短边), 能量机关灯条呈细长条状
+    # 范围建议 3~15, 过宽会混入方形亮块
+    min_aspect: 3.0
+    max_aspect: 15.0
+
+    # 大小符判定模式: 0=自动判定 1=强制小符 2=强制大符
+    # 自动: >=2 个长条亮区且中心分布跨越图像短边 30% 以上 → 大符, 否则小符
+    buff_mode: 0
+
+    # 大符打击点沿长轴偏移比例 (×长轴长度, 相对 minAreaRect 中心)
+    # 小符不偏移, 直接用亮区中心; 真实打击点需按官方规则标定修正
+    hit_offset_ratio: 0.35
+
+    # 置信度面积参考值 (单位: 像素^2): confidence = clamp(最大亮区面积 / 该值, 0, 1)
+    # 按 1440x1080 下典型灯条面积调, 越大则同等面积的 confidence 越低
+    confidence_area_ref: 2000.0
+
+    # 是否发布 /buff_debug_image 调试话题 (叠加轮廓/打击点/二值缩略图)
+    debug: false

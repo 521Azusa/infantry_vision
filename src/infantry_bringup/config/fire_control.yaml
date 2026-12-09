@@ -1,0 +1,43 @@
+# 火控节点 (/fire_control) 参数
+# 单位与范围见 src/fire_control/README.md 参数表
+# 内参占位值与 bringup/config/camera_info.yaml 一致 (fx=fy=1807.0, cx=720, cy=540), 必须按实车重新标定
+/fire_control:
+  ros__parameters:
+    # ---- 发布 ----
+    publish_rate: 100.0        # AimCommand 发布频率 (Hz), 代码内封顶 100 (协议上限)
+    debug: false               # true 时发布 /fire_control/debug_marker (预测点+瞄准点)
+
+    # ---- 弹道 ----
+    bullet_speed: 23.0         # 默认弹速 (m/s); gimbal_state.bullet_speed > 0 时自动改用实测值
+    g: 9.81                    # 重力加速度 (m/s^2), 范围 9.7~9.9
+
+    # ---- 延迟链 (s), 实测后填入, 见 README【你需要做的改动】 ----
+    detect_latency: 0.03       # 检测延迟 (0 ~ 0.1)
+    send_latency: 0.005        # 发送延迟 (0 ~ 0.05)
+    control_latency: 0.015     # 控制延迟 (0 ~ 0.1)
+    fire_latency: 0.01         # 击发延迟 (0 ~ 0.05)
+    predict_iterations: 3      # 迭代预测次数 (>= 1, 一般 2~4 次收敛)
+
+    # ---- 策略开火门限 ----
+    shoot_angle_thres: 0.03    # 平动 (RPM<7) 开火残差角门限 (rad), 约 1.7 度
+    follow_angle_thres: 0.06   # 跟随 (7<=RPM<60) 开火残差角门限 (rad), 约 3.4 度
+    anti_spin_window: 0.05     # 反陀螺 (RPM>=60) 开火窗口: 角度窗(rad) 与时间窗(s) 同值
+    anti_spin_hysteresis: 0.02 # 反陀螺开火窗口时间滞回 (s), 防抖
+    min_follow_distance: 1.0   # 跟随开火最小距离 (m), 防误击近处障碍
+    max_follow_distance: 4.0   # 跟随开火最大距离 (m), 超距不跟随开火
+
+    # ---- 能量机关 (简化反投影, 后续改真 PnP) ----
+    buff_distance: 3.5         # 能量机关默认深度 (m), 2.5 ~ 5.0
+    cam:
+      fx: 1807.0               # 相机内参 (pixel), 与 camera_info.yaml 同值, 必须重新标定
+      fy: 1807.0
+      cx: 720.0
+      cy: 540.0
+
+    # ---- 其它 ----
+    lost_timeout_ms: 100       # gimbal_state/buff_target 失联超时 (ms), 超时强制停火
+    target_timeout_ms: 2500    # tracker/target 新鲜度超时 (ms); tracker 逐帧发布(低帧率时 ~1Hz),
+                               # 真丢失由 tracker 的 lost_time_thres 兜底, 这里只做冗余保护
+    aim_smooth_tau: 0.0        # 瞄准角输出一阶低通时间常数 (s), 0=禁用;
+                               # 理想角点(60Hz)/实车 50fps 置 0 (平滑只带来滞后);
+                               # 仅在低帧率真实图像(仿真 llvmpipe ~1Hz)准星乱飘时调大到 0.05~0.1

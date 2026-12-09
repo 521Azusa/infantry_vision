@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>infantry_bringup</name>
+  <version>0.1.0</version>
+  <description>步兵自瞄视觉: 系统启动 (launch)、TF 外参、RViz 配置与整体文档骨架</description>
+  <maintainer email="vision@example.com">vision</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- launch 运行时依赖 -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <!-- 六个功能包 (vision.launch.py 按条件启动) -->
+  <exec_depend>mv_camera</exec_depend>
+  <exec_depend>armor_detector</exec_depend>
+  <exec_depend>armor_tracker</exec_depend>
+  <exec_depend>fire_control</exec_depend>
+  <exec_depend>energy_buff</exec_depend>
+  <exec_depend>serial_driver</exec_depend>
+
+  <!-- TF 外参 (static_transform_publisher) 与可视化 -->
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

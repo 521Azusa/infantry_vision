@@ -1,0 +1,11 @@
+# colcon 构建产物
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# 大模型权重 (体积大, 不入库; 需要时自行下载放到对应 config 目录)
+*.onnx

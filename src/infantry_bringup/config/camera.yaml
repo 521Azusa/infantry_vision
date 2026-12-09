@@ -1,0 +1,31 @@
+# 海康 MV-CS016-10UC 相机参数（camera_node）
+# 所有参数均在节点内 declare_parameter 给出默认值，此处为显式覆盖
+# 单位与范围见 README.md 参数表
+camera_node:
+  ros__parameters:
+    # 设备序列号（留空 = 取枚举到的第一台相机）
+    # 查看序列号: ros2 run mv_camera camera_node 启动日志会打印，或用 MVS 调试工具
+    device_sn: ""
+
+    # 分辨率 (像素)，MV-CS016-10UC 全幅 1440x1080
+    width: 1440
+    height: 1080
+
+    # 曝光时间 (µs)，范围约 1 ~ 1e7；实车按场地光照调（不误识别前提下尽量高）
+    exposure_time: 3000.0
+
+    # 模拟增益 (dB)，范围 0 ~ 24（按固件不同）；默认 0，调参时不误识别前提下尽量高
+    gain: 0.0
+
+    # 帧率 (Hz)，全幅 1440x1080 下建议 <= 50
+    frame_rate: 50.0
+
+    # 采集像素格式（BayerRG8 -> 节点内部转 BGR8 发布）
+    # 可选: bayer_rg8 / bayer_gb8 / bayer_gr8 / bayer_bg8 / bayer_rg10 / mono8
+    pixel_format: "bayer_rg8"
+
+    # 相机内参文件（camera_info_manager URL，1440x1080 占位内参，必须重新标定）
+    camera_info_url: "package://mv_camera/config/camera_info.yaml"
+
+    # 图像 header.frame_id，对应 TF 中的相机光学坐标系 (REP-103: x 右 y 下 z 前)
+    frame_id: "camera_optical_frame"

@@ -1,0 +1,40 @@
+# armor_detector 节点配置 (节点名 /armor_detector)
+# 所有参数均在代码中 declare_parameter 带默认值, 此处显式给出并注释单位与范围
+/armor_detector:
+  ros__parameters:
+    # ---- 通用 ----
+    debug: false                      # true 时发布 /detector/debug_image
+
+    # ---- 检测路径 ----
+    use_yolo: true                    # true=融合路径 (YOLO 粗定位+灯条 ROI 精修), false=纯传统灯条路径
+    model_path: ""                    # YOLO ONNX 路径; 留空或文件不存在 → WARN 并自动回退传统路径
+                                      # 例: /home/chen/.../armor_detector/config/models/armor_yolo.onnx
+    conf_thres: 0.25                  # YOLO 置信度阈值 (0~1)
+    nms_thres: 0.45                   # NMS IoU 阈值 (0~1)
+
+    # ---- 传统路径二值化 ----
+    binary_thres: 80                  # 灰度二值化阈值 (0~255); 按场地光照/曝光调节, 不误识别前提下尽量高
+
+    # ---- 数字分类器 (传统路径可选) ----
+    classifier_model_path: ""         # MLP ONNX 路径; 留空/不存在 → number 恒为 0, 检测继续
+                                      # 例: /home/chen/.../armor_detector/config/models/mlp_number.onnx
+    classifier_thres: 0.7             # 数字分类置信度阈值 (0~1), 低于则 number=0
+
+    # ---- 灯条几何筛选 (两条路径共用) ----
+    light:
+      min_ratio: 0.04                 # 灯条短边/长边 下限 (无量纲); 4m 处灯条仅 1~2px 宽 (ratio≈0.05), 卡 0.06 会漏检
+      max_ratio: 0.4                  # 灯条短边/长边 上限 (无量纲)
+      max_angle: 40.0                 # 灯条相对竖直方向最大倾角 (度)
+
+    # ---- 装甲板配对 (传统路径) ----
+    armor:
+      min_light_ratio: 0.7            # 两灯条长度比下限 (短/长, 无量纲)
+      center_dist_min: 0.8            # 中心距/灯长 下限 (用两灯条平均长度归一化)
+      center_dist_max: 4.5            # 中心距/灯长 上限 (同上; 大装甲实测约 4.0, 过大易跨装甲误配对)
+      center_dist_mid: 3.2            # 小/大装甲分界: 中心距归一化值 >= 此值判为大装甲
+      max_tilt_diff: 20.0             # 两灯条方向夹角上限 (度): 防跨装甲误配对 (主灯条+侧装甲灯条)
+      max_rect_diff: 0.5              # 上端距/下端距相对差上限: 真装甲投影近似矩形
+      max_angle: 35.0                 # 两灯条连线与水平方向最大夹角 (度)
+
+    # 注意: 敌方颜色 detect_color 不是参数, 由节点订阅 /gimbal_state 获取
+    # (GimbalState.detect_color: 0=红 1=蓝; 过滤规则见 README)
